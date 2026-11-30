@@ -162,23 +162,28 @@
     .filter-btn.active { background-color: var(--accent); color: var(--accent-contrast); border-color: var(--accent); }
     .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
     
+    /* Карточки */
     .product-card { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s; }
     .product-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
     .product-card.featured-card { grid-column: span 2; display: grid; grid-template-columns: 1.05fr 0.95fr; }
+    
     .card-visual { position: relative; background-color: var(--mockup-stage); padding: 24px; display: flex; align-items: center; justify-content: center; min-height: 290px; cursor: pointer; }
     .card-tag-top { position: absolute; top: 14px; left: 14px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 8px; border-radius: 4px; background-color: var(--bg-surface); border: 1px solid var(--border-color); z-index: 2; }
-    .card-visual svg { width: 100%; max-width: 240px; height: auto; transition: transform 0.25s ease; }
+    .card-visual svg { width: 100%; max-width: 200px; height: auto; transition: transform 0.25s ease; }
     .featured-card .card-visual svg { max-width: 300px; }
     .product-card:hover .card-visual svg { transform: scale(1.03); }
+    
     .card-body { padding: 20px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 16px; }
     .card-category { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 4px; }
     .card-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; cursor: pointer; }
     .card-title:hover { text-decoration: underline; text-underline-offset: 3px; }
     .card-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+    
     .swatch-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
     .swatch-dot { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, 0.45); cursor: pointer; position: relative; transition: transform 0.15s; }
     .swatch-dot:hover { transform: scale(1.12); }
     .swatch-dot.active { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+    
     .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border-color); }
     .card-price { font-size: 18px; font-weight: 800; }
     .card-price small { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); }
@@ -427,7 +432,7 @@
         </div>
 
         <div class="filter-tabs" id="categoryFilters">
-          <button class="filter-btn active" data-cat="all">Все позиции (6)</button>
+          <button class="filter-btn active" data-cat="all">Все позиции (7)</button>
           <button class="filter-btn" data-cat="tees">Футболки</button>
           <button class="filter-btn" data-cat="hoodies">Худи и свитшоты</button>
           <button class="filter-btn" data-cat="accessories">Аксессуары</button>
@@ -563,7 +568,6 @@
 
     function prepareCutoutFaceAsset(onReady) {
       const img = new Image();
-      
       if (window.location.protocol !== 'file:') {
         img.crossOrigin = "anonymous";
       }
@@ -578,18 +582,12 @@
           const ctx = canvas.getContext("2d");
 
           ctx.drawImage(img, 0, 0, w, h);
-
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
 
           for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            
-            if (r < 40 && g < 40 && b < 40) {
-              data[i + 3] = 0; 
-            }
+            const r = data[i]; const g = data[i + 1]; const b = data[i + 2];
+            if (r < 40 && g < 40 && b < 40) { data[i + 3] = 0; }
           }
           ctx.putImageData(imgData, 0, 0);
 
@@ -603,18 +601,15 @@
           finalCtx.clip();
 
           finalCtx.drawImage(canvas, 0, 0);
-          
           processedFaceDataUri = finalCanvas.toDataURL("image/png");
           if (typeof onReady === "function") onReady();
         } catch (err) {
-          console.warn("CORS или другая ошибка при вырезании фото. Используем оригинал.", err);
           processedFaceDataUri = RAW_MITKA_PORTRAIT_SRC;
           if (typeof onReady === "function") onReady();
         }
       };
 
       img.onerror = function () {
-        console.warn("Не удалось загрузить фото, использую заглушку");
         processedFaceDataUri = RAW_MITKA_PORTRAIT_SRC;
         if (typeof onReady === "function") onReady();
       };
@@ -646,7 +641,7 @@
       {
         id: 2, featured: false, category: 'tees', categoryLabel: 'Футболки', tag: 'База дропа', name: 'Футболка «Цех №04 Heavy»', price: 2990,
         description: 'Тяжёлая базовая футболка графитового оттенка с минималистичным техническим принтом на левой стороне груди и плотной двойной отстрочкой ворота.',
-        fabric: '100% хлопок, 260 г/м²', printMethod: 'Пластизолевая шелкография', fit: 'Boxy-крой, укороченная длина', sizes: ['S', 'M', 'L', 'XL'], colorHex: '#2b2c30', printTitle: 'ЦЕХ №04'
+        fabric: '100% хлопок, 260 г/м²', printMethod: 'Пластизолевая шелкография', fit: 'Boxy-крой, укороченная длина', sizes: ['S', 'M', 'L', 'XL'], hasSecondaryColorPicker: true, printTitle: 'ЦЕХ №04'
       },
       {
         id: 3, featured: false, category: 'hoodies', categoryLabel: 'Худи и свитшоты', tag: 'Футер 460 г/м²', name: 'Худи «Митька Heavyweight»', price: 6490,
@@ -664,14 +659,25 @@
         fabric: '100% хлопковая саржа, 320 г/м²', printMethod: 'Шелкография в 2 цвета', fit: '40 × 44 см, ручки 65 см', sizes: ['ONE SIZE'], colorHex: '#e6e1d5', printTitle: 'ФУТ ФЕТИШИСТ'
       },
       {
-        id: 6, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: '6-клинка', name: 'Кепка «Митька Dad Cap»', price: 1890,
+        id: 6, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: 'Стираный твил', name: 'Кепка «Фотограф Face»', price: 2190,
+        description: 'Шестиклинка из плотного стираного хлопка. На тулье — растровый принт с лицом, на козырьке — вышитая надпись «ФОТОГРАФ».',
+        fabric: '100% хлопок твил, 280 г/м²', printMethod: 'Шелкография + вышивка', fit: 'Регулируемый размер 55–61 см', sizes: ['ONE SIZE'], colorHex: '#1f1f23', isNewFaceCap: true
+      },
+      {
+        id: 7, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: '6-клинка', name: 'Кепка «Митька Dad Cap»', price: 1890,
         description: 'Мягкая шестиклинка из стираного хлопкового твила с металлической пряжкой сзади и объёмной вышивкой на тулье.',
         fabric: '100% хлопок твил', printMethod: 'Объёмная вышивка', fit: 'Регулируемый размер 55–61 см', sizes: ['ONE SIZE'], colorHex: '#232327', printTitle: 'М-04'
       }
     ];
 
+    const SECONDARY_COLORS = [
+      { id: 'graphite', name: 'Графит', hex: '#2b2c30' },
+      { id: 'olive', name: 'Олива', hex: '#4b4d3e' },
+      { id: 'sand', name: 'Песочный', hex: '#d1c7b7' }
+    ];
+
     /* ==========================================================================
-       ГЕНЕРАТОР SVG-МОКАПА
+       ГЕНЕРАТОР SVG-МОКАПА ДЛЯ ФУТБОЛКИ
        ========================================================================== */
     function renderRealisticTshirtSVG(colorObj, view = 'front', uid = 'main') {
       const c = colorObj || TSHIRT_COLORS[0];
@@ -689,7 +695,6 @@
               <feComposite operator="in" in="softNoise" in2="SourceGraphic" result="clippedNoise"/>
               <feBlend mode="overlay" in="SourceGraphic" in2="clippedNoise"/>
             </filter>
-
             <linearGradient id="${foldGradId}" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#000000" stop-opacity="${c.shadowOpacity}"/>
               <stop offset="14%" stop-color="#ffffff" stop-opacity="${c.highlightOpacity}"/>
@@ -699,7 +704,6 @@
               <stop offset="90%" stop-color="#ffffff" stop-opacity="${c.highlightOpacity * 0.7}"/>
               <stop offset="100%" stop-color="#000000" stop-opacity="${c.shadowOpacity * 1.1}"/>
             </linearGradient>
-
             <linearGradient id="${collarGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#000000" stop-opacity="0.45"/>
               <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
@@ -739,43 +743,14 @@
               <path d="M158 43 Q210 60 262 43 L257 39 Q210 53 163 39 Z" fill="${c.ribHex}" stroke="${c.strokeColor}" stroke-width="0.9"/>
             `}
           
-          <!-- ПРИНТ: ЛИЦО И НОВЫЙ ТЕКСТ -->
           ${view === 'front' ? `
             <g transform="translate(148, 120)">
-              <image
-                href="${faceSrc}"
-                x="0"
-                y="0"
-                width="124"
-                height="124"
-                preserveAspectRatio="xMidYMid meet"
-              />
-              <!-- Измененная надпись под лицом. Уменьшен размер шрифта и межбуквенное расстояние -->
-              <text
-                x="62"
-                y="142"
-                text-anchor="middle"
-                fill="${c.printTextColor}"
-                font-family="Inter, Arial, sans-serif"
-                font-weight="900"
-                font-size="16"
-                letter-spacing="1"
-              >ФУТ ФЕТИШИСТ</text>
-              <text
-                x="62"
-                y="156"
-                text-anchor="middle"
-                fill="${c.printTextColor}"
-                font-family="JetBrains Mono, monospace"
-                font-weight="700"
-                font-size="6.8"
-                letter-spacing="1.6"
-                style="opacity: 0.72;"
-              >DROP 04 // 240 GSM</text>
+              <image href="${faceSrc}" x="0" y="0" width="124" height="124" preserveAspectRatio="xMidYMid meet" />
+              <text x="62" y="142" text-anchor="middle" fill="${c.printTextColor}" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="16" letter-spacing="1">ФУТ ФЕТИШИСТ</text>
+              <text x="62" y="156" text-anchor="middle" fill="${c.printTextColor}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="6.8" letter-spacing="1.6" style="opacity: 0.72;">DROP 04 // 240 GSM</text>
             </g>
           ` : `
             <g transform="translate(210, 92)">
-              <!-- Измененная надпись на спине -->
               <rect x="-50" y="-12" width="100" height="24" rx="3" fill="none" stroke="${c.printTextColor}" stroke-width="1.4" opacity="0.82"/>
               <text x="0" y="4" text-anchor="middle" fill="${c.printTextColor}" font-family="Inter, sans-serif" font-weight="900" font-size="9" letter-spacing="1.5" opacity="0.88">ФУТ ФЕТИШИСТ</text>
             </g>
@@ -784,46 +759,76 @@
       `;
     }
 
-    function renderSecondaryProductSVG(product) {
+    /* ==========================================================================
+       ГЕНЕРАТОР МИНИ-МОКАПОВ ДЛЯ ОСТАЛЬНЫХ ТОВАРОВ
+       ========================================================================== */
+    function renderSecondaryProductSVG(product, colorHexOverride = null, activeColorName = null, uid = 'sec') {
+      const color = colorHexOverride || product.colorHex;
+      
       if (product.category === 'accessories' && product.id === 5) {
         return `
           <svg viewBox="0 0 260 280" xmlns="http://www.w3.org/2000/svg">
             <path d="M88 86 C88 26, 172 26, 172 86" fill="none" stroke="#c7c0b2" stroke-width="12" stroke-linecap="round"/>
-            <rect x="48" y="84" width="164" height="176" rx="6" fill="${product.colorHex}" stroke="#c2bbb0" stroke-width="1.5"/>
+            <rect x="48" y="84" width="164" height="176" rx="6" fill="${color}" stroke="#c2bbb0" stroke-width="1.5"/>
             <line x1="48" y1="102" x2="212" y2="102" stroke="#c2bbb0" stroke-dasharray="3 2"/>
-            <!-- Измененный текст на шопере -->
-            <text x="130" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="18" letter-spacing="2" fill="#18181b">${product.printTitle}</text>
+            <text x="130" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="18" letter-spacing="2" fill="#18181b">${product.printTitle || 'ФУТ ФЕТИШИСТ'}</text>
             <text x="130" y="186" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#52525b">МИТЬКА-SHOP / СПБ</text>
           </svg>
         `;
       }
+      
+      // Новая кепка с лицом
       if (product.category === 'accessories' && product.id === 6) {
         return `
           <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
-            <path d="M56 136 C56 76, 204 76, 204 136 Z" fill="${product.colorHex}" stroke="#3a3a40" stroke-width="1.5"/>
+            <defs>
+              <clipPath id="capFrontClip_${uid}">
+                <path d="M56 136 C56 76, 204 76, 204 136 Z" />
+              </clipPath>
+            </defs>
+            <path d="M56 136 C56 76, 204 76, 204 136 Z" fill="${color}" stroke="#3a3a40" stroke-width="1.5"/>
+            <!-- Лицо на передней панели кепки -->
+            <g clip-path="url(#capFrontClip_${uid})">
+              <image href="${processedFaceDataUri || RAW_MITKA_PORTRAIT_SRC}" x="70" y="75" width="120" height="120" preserveAspectRatio="xMidYMid meet" />
+            </g>
+            <!-- Козырек с надписью ФОТОГРАФ -->
+            <path d="M52 136 Q130 156 218 142 Q188 168 118 164 Q64 160 52 136 Z" fill="#18181b" stroke="#0f0f11" stroke-width="1"/>
+            <text x="130" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10" letter-spacing="2" fill="#f2efe9" transform="rotate(-3 130 152)">ФОТОГРАФ</text>
+            <circle cx="130" cy="76" r="5" fill="#3a3a40"/>
+          </svg>
+        `;
+      }
+      
+      if (product.category === 'accessories' && product.id === 7) {
+        return `
+          <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+            <path d="M56 136 C56 76, 204 76, 204 136 Z" fill="${color}" stroke="#3a3a40" stroke-width="1.5"/>
             <path d="M52 136 Q130 156 218 142 Q188 168 118 164 Q64 160 52 136 Z" fill="#18181b"/>
             <circle cx="130" cy="76" r="5" fill="#3a3a40"/>
             <text x="130" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="16" letter-spacing="2" fill="#f2efe9">${product.printTitle}</text>
           </svg>
         `;
       }
+      
       if (product.category === 'hoodies') {
         return `
           <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg">
-            <path d="M84 48 L24 114 L48 168 L84 140 Z" fill="${product.colorHex}" stroke="#38383f"/>
-            <path d="M236 48 L296 114 L272 168 L236 140 Z" fill="${product.colorHex}" stroke="#38383f"/>
-            <path d="M122 36 L84 48 L84 304 Q160 310 236 304 L236 48 L198 36 Q160 62 122 36 Z" fill="${product.colorHex}" stroke="#38383f"/>
+            <path d="M84 48 L24 114 L48 168 L84 140 Z" fill="${color}" stroke="#38383f"/>
+            <path d="M236 48 L296 114 L272 168 L236 140 Z" fill="${color}" stroke="#38383f"/>
+            <path d="M122 36 L84 48 L84 304 Q160 310 236 304 L236 48 L198 36 Q160 62 122 36 Z" fill="${color}" stroke="#38383f"/>
             ${product.id === 3 ? `<path d="M118 36 Q160 12 202 36 Q192 66 160 66 Q128 66 118 36 Z" fill="#161619" stroke="#38383f"/>` : ''}
             <rect x="84" y="286" width="152" height="18" rx="3" fill="#161619" opacity="0.45"/>
             <text x="160" y="142" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="17" letter-spacing="3" fill="#ece8df">${product.printTitle}</text>
           </svg>
         `;
       }
+      
+      // Базовая футболка (Цех 04)
       return `
         <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg">
-          <path d="M86 46 L26 102 L50 152 L86 128 Z" fill="${product.colorHex}" stroke="#3f3f46"/>
-          <path d="M234 46 L294 102 L270 152 L234 128 Z" fill="${product.colorHex}" stroke="#3f3f46"/>
-          <path d="M124 34 L86 46 L86 306 Q160 312 234 306 L234 46 L196 34 Q160 72 124 34 Z" fill="${product.colorHex}" stroke="#3f3f46"/>
+          <path d="M86 46 L26 102 L50 152 L86 128 Z" fill="${color}" stroke="#3f3f46"/>
+          <path d="M234 46 L294 102 L270 152 L234 128 Z" fill="${color}" stroke="#3f3f46"/>
+          <path d="M124 34 L86 46 L86 306 Q160 312 234 306 L234 46 L196 34 Q160 72 124 34 Z" fill="${color}" stroke="#3f3f46"/>
           <text x="196" y="116" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" letter-spacing="1" fill="#ece8df">${product.printTitle}</text>
         </svg>
       `;
@@ -836,6 +841,7 @@
       theme: localStorage.getItem('mitka_theme') || 'light',
       category: 'all',
       catalogTshirtColorId: 'black',
+      catalogSecColorId: 'graphite',
       pdp: { productId: 1, colorId: 'black', size: 'L', view: 'front' },
       cart: JSON.parse(localStorage.getItem('mitka_cart') || '[]'),
       orders: JSON.parse(localStorage.getItem('mitka_orders') || '[]')
@@ -872,59 +878,55 @@
       renderCatalog();
     }
 
+    function selectCatalogSecColor(colorId, event) {
+      if (event) event.stopPropagation();
+      state.catalogSecColorId = colorId;
+      renderCatalog();
+    }
+
     function renderCatalog() {
       const grid = document.getElementById('productsGrid');
       const filtered = state.category === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === state.category);
 
       grid.innerHTML = filtered.map(product => {
+        let colorSwatchesHtml = '';
+        let activeColorHex = null;
+
+        // Основная футболка
         if (product.hasColorPicker) {
           const activeColor = TSHIRT_COLORS.find(c => c.id === state.catalogTshirtColorId) || TSHIRT_COLORS[0];
-          const swatchesHtml = TSHIRT_COLORS.map(c => `
-            <button type="button" class="swatch-dot ${c.id === activeColor.id ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" aria-label="Цвет: ${c.name}" onclick="selectCatalogTshirtColor('${c.id}', event)"></button>
+          activeColorHex = activeColor.hex;
+          colorSwatchesHtml = TSHIRT_COLORS.map(c => `
+            <button type="button" class="swatch-dot ${c.id === activeColor.id ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" onclick="selectCatalogTshirtColor('${c.id}', event)"></button>
           `).join('');
-
-          return `
-            <article class="product-card featured-card">
-              <div class="card-visual" onclick="openProductDetail(${product.id})">
-                <span class="card-tag-top mono">${product.tag}</span>
-                ${renderRealisticTshirtSVG(activeColor, 'front', 'card_1')}
-              </div>
-              <div class="card-body">
-                <div>
-                  <div class="card-category">${product.categoryLabel}</div>
-                  <h3 class="card-title" onclick="openProductDetail(${product.id})">${product.name}</h3>
-                  <p class="card-desc">${product.description}</p>
-                  <div class="swatch-row">
-                    ${swatchesHtml}
-                    <span style="font-size: 12px; color: var(--text-secondary); margin-left: 4px;">${activeColor.shortName}</span>
-                  </div>
-                </div>
-                <div class="card-footer">
-                  <div class="card-price">
-                    ${product.price.toLocaleString('ru-RU')} ₽
-                    <small>XS – XL • В наличии</small>
-                  </div>
-                  <div class="card-actions">
-                    <button class="btn-sm" onclick="openProductDetail(${product.id})">Подробнее</button>
-                    <button class="btn-sm primary" onclick="quickAddMainTshirt()">+ В корзину</button>
-                  </div>
-                </div>
-              </div>
-            </article>
-          `;
+        } 
+        // Вторичная футболка (Цех 04)
+        else if (product.hasSecondaryColorPicker) {
+          const activeColor = SECONDARY_COLORS.find(c => c.id === state.catalogSecColorId) || SECONDARY_COLORS[0];
+          activeColorHex = activeColor.hex;
+          colorSwatchesHtml = SECONDARY_COLORS.map(c => `
+            <button type="button" class="swatch-dot ${c.id === activeColor.id ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" onclick="selectCatalogSecColor('${c.id}', event)"></button>
+          `).join('');
         }
 
+        const isFeatured = product.featured;
+        const cardClass = isFeatured ? 'product-card featured-card' : 'product-card';
+        const mockup = product.hasColorPicker 
+          ? renderRealisticTshirtSVG(TSHIRT_COLORS.find(c => c.id === state.catalogTshirtColorId) || TSHIRT_COLORS[0], 'front', 'card_1') 
+          : renderSecondaryProductSVG(product, activeColorHex, null, 'card_' + product.id);
+
         return `
-          <article class="product-card">
+          <article class="${cardClass}">
             <div class="card-visual" onclick="openProductDetail(${product.id})">
               <span class="card-tag-top mono">${product.tag}</span>
-              ${renderSecondaryProductSVG(product)}
+              ${mockup}
             </div>
             <div class="card-body">
               <div>
                 <div class="card-category">${product.categoryLabel}</div>
                 <h3 class="card-title" onclick="openProductDetail(${product.id})">${product.name}</h3>
                 <p class="card-desc">${product.description}</p>
+                ${colorSwatchesHtml ? `<div class="swatch-row">${colorSwatchesHtml}</div>` : ''}
               </div>
               <div class="card-footer">
                 <div class="card-price">
@@ -932,7 +934,7 @@
                   <small>${product.sizes.join(', ')}</small>
                 </div>
                 <div class="card-actions">
-                  <button class="btn-sm" onclick="openProductDetail(${product.id})">Замеры</button>
+                  <button class="btn-sm" onclick="openProductDetail(${product.id})">Подробнее</button>
                   <button class="btn-sm primary" onclick="addToCart(${product.id}, '${product.sizes[0]}', null)">+ В корзину</button>
                 </div>
               </div>
@@ -957,7 +959,10 @@
       const product = PRODUCTS.find(p => p.id === state.pdp.productId);
       const container = document.getElementById('productModalContent');
       const activeColor = TSHIRT_COLORS.find(c => c.id === state.pdp.colorId) || TSHIRT_COLORS[0];
-      const mockupHtml = product.hasColorPicker ? renderRealisticTshirtSVG(activeColor, state.pdp.view, 'pdp_stage') : renderSecondaryProductSVG(product);
+      
+      const mockupHtml = product.hasColorPicker 
+        ? renderRealisticTshirtSVG(activeColor, state.pdp.view, 'pdp_stage') 
+        : renderSecondaryProductSVG(product, null, null, 'pdp_stage');
 
       const colorPickerBlock = product.hasColorPicker ? `
         <div>
@@ -1072,8 +1077,6 @@
       closeModal('productModal');
     }
 
-    function quickAddMainTshirt() { addToCart(1, 'L', state.catalogTshirtColorId); }
-
     function saveCart() {
       localStorage.setItem('mitka_cart', JSON.stringify(state.cart));
       updateCartUI();
@@ -1125,7 +1128,7 @@
       container.innerHTML = state.cart.map((item, idx) => {
         const product = PRODUCTS.find(p => p.id === item.productId);
         const colorObj = item.colorId ? TSHIRT_COLORS.find(c => c.id === item.colorId) : null;
-        const thumbSvg = colorObj ? renderRealisticTshirtSVG(colorObj, 'front', `cart_thumb_${idx}`) : renderSecondaryProductSVG(product);
+        const thumbSvg = colorObj ? renderRealisticTshirtSVG(colorObj, 'front', `cart_thumb_${idx}`) : renderSecondaryProductSVG(product, null, null, `cart_thumb_${idx}`);
         return `
           <div class="cart-item">
             <div class="cart-item-thumb">${thumbSvg}</div>
