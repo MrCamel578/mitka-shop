@@ -628,6 +628,19 @@
       { id: 'rust', name: 'Терракотовый (Rust)', shortName: 'Терракотовый', hex: '#8f4735', ribHex: '#783929', shadowOpacity: 0.34, highlightOpacity: 0.12, printTextColor: '#f5f1e8', strokeColor: '#a65743' }
     ];
 
+    const SECONDARY_COLORS = [
+      { id: 'graphite', name: 'Графит', hex: '#2b2c30' },
+      { id: 'olive', name: 'Олива', hex: '#4b4d3e' },
+      { id: 'sand', name: 'Песочный', hex: '#d1c7b7' }
+    ];
+
+    const CAP_COLORS = [
+      { id: 'black', name: 'Чёрный', shortName: 'Чёрный', hex: '#1f1f23', ribHex: '#18181b', strokeColor: '#35353b', textColor: '#f2efe9' },
+      { id: 'sand', name: 'Песочный', shortName: 'Песочный', hex: '#d1c7b7', ribHex: '#bfb5a5', strokeColor: '#a89e8f', textColor: '#18181b' },
+      { id: 'forest', name: 'Хвойный', shortName: 'Хвойный', hex: '#2a3d36', ribHex: '#21312b', strokeColor: '#3c544b', textColor: '#f2efe9' },
+      { id: 'navy', name: 'Тёмно-синий', shortName: 'Navy', hex: '#202738', ribHex: '#171c29', strokeColor: '#303c54', textColor: '#f2efe9' }
+    ];
+
     /* ==========================================================================
        БАЗА ТОВАРОВ
        ========================================================================== */
@@ -660,20 +673,14 @@
       },
       {
         id: 6, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: 'Стираный твил', name: 'Кепка «Фотограф Face»', price: 2190,
-        description: 'Шестиклинка из плотного стираного хлопка. На тулье — растровый принт с лицом, на козырьке — вышитая надпись «ФОТОГРАФ».',
-        fabric: '100% хлопок твил, 280 г/м²', printMethod: 'Шелкография + вышивка', fit: 'Регулируемый размер 55–61 см', sizes: ['ONE SIZE'], colorHex: '#1f1f23', isNewFaceCap: true
+        description: 'Шестиклинка из плотного стираного хлопка. На тулье — растровый принт с лицом, смотрящим в небо, на козырьке — вышитая надпись «ФОТОГРАФ».',
+        fabric: '100% хлопок твил, 280 г/м²', printMethod: 'Шелкография + вышивка', fit: 'Регулируемый размер 55–61 см', sizes: ['ONE SIZE'], hasCapColorPicker: true
       },
       {
         id: 7, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: '6-клинка', name: 'Кепка «Митька Dad Cap»', price: 1890,
         description: 'Мягкая шестиклинка из стираного хлопкового твила с металлической пряжкой сзади и объёмной вышивкой на тулье.',
         fabric: '100% хлопок твил', printMethod: 'Объёмная вышивка', fit: 'Регулируемый размер 55–61 см', sizes: ['ONE SIZE'], colorHex: '#232327', printTitle: 'М-04'
       }
-    ];
-
-    const SECONDARY_COLORS = [
-      { id: 'graphite', name: 'Графит', hex: '#2b2c30' },
-      { id: 'olive', name: 'Олива', hex: '#4b4d3e' },
-      { id: 'sand', name: 'Песочный', hex: '#d1c7b7' }
     ];
 
     /* ==========================================================================
@@ -762,8 +769,8 @@
     /* ==========================================================================
        ГЕНЕРАТОР МИНИ-МОКАПОВ ДЛЯ ОСТАЛЬНЫХ ТОВАРОВ
        ========================================================================== */
-    function renderSecondaryProductSVG(product, colorHexOverride = null, activeColorName = null, uid = 'sec') {
-      const color = colorHexOverride || product.colorHex;
+    function renderSecondaryProductSVG(product, colorHexOverride = null, activeColorName = null, uid = 'sec', view = 'front') {
+      const color = colorHexOverride || product.colorHex || '#1f1f23';
       
       if (product.category === 'accessories' && product.id === 5) {
         return `
@@ -777,26 +784,76 @@
         `;
       }
       
-      // Новая кепка с лицом
+      // Новая кепка с 3D-эффектом и 3 ракурсами
       if (product.category === 'accessories' && product.id === 6) {
-        return `
-          <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <clipPath id="capFrontClip_${uid}">
-                <path d="M56 136 C56 76, 204 76, 204 136 Z" />
-              </clipPath>
-            </defs>
-            <path d="M56 136 C56 76, 204 76, 204 136 Z" fill="${color}" stroke="#3a3a40" stroke-width="1.5"/>
-            <!-- Лицо на передней панели кепки -->
-            <g clip-path="url(#capFrontClip_${uid})">
-              <image href="${processedFaceDataUri || RAW_MITKA_PORTRAIT_SRC}" x="70" y="75" width="120" height="120" preserveAspectRatio="xMidYMid meet" />
-            </g>
-            <!-- Козырек с надписью ФОТОГРАФ -->
-            <path d="M52 136 Q130 156 218 142 Q188 168 118 164 Q64 160 52 136 Z" fill="#18181b" stroke="#0f0f11" stroke-width="1"/>
-            <text x="130" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10" letter-spacing="2" fill="#f2efe9" transform="rotate(-3 130 152)">ФОТОГРАФ</text>
-            <circle cx="130" cy="76" r="5" fill="#3a3a40"/>
-          </svg>
-        `;
+        const c = CAP_COLORS.find(col => col.hex === color) || CAP_COLORS[0];
+        const faceSrc = processedFaceDataUri || RAW_MITKA_PORTRAIT_SRC;
+        const capGradId = `capGrad_${uid}_${view}`;
+        
+        let capSvg = '';
+
+        if (view === 'top') {
+          // Вид сверху
+          capSvg = `
+            <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="${capGradId}" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="${c.hex}" stop-opacity="1"/>
+                  <stop offset="100%" stop-color="${c.ribHex}" stop-opacity="1"/>
+                </radialGradient>
+                <clipPath id="capTopClip_${uid}">
+                  <path d="M130 25 C190 25, 230 60, 230 110 C230 160, 190 195, 130 195 C70 195, 30 160, 30 110 C30 60, 70 25, 130 25 Z" />
+                </clipPath>
+              </defs>
+              <path d="M130 25 C190 25, 230 60, 230 110 C230 160, 190 195, 130 195 C70 195, 30 160, 30 110 C30 60, 70 25, 130 25 Z" fill="url(#${capGradId})" stroke="${c.strokeColor}" stroke-width="1.5"/>
+              <g clip-path="url(#capTopClip_${uid})">
+                <image href="${faceSrc}" x="55" y="30" width="150" height="150" preserveAspectRatio="xMidYMid meet" />
+                <path d="M130 25 L130 195 M80 35 L80 185 M180 35 L180 185" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="4 2" opacity="0.4"/>
+              </g>
+              <circle cx="130" cy="25" r="4" fill="${c.strokeColor}"/>
+            </svg>
+          `;
+        } else if (view === 'back') {
+          // Вид сзади
+          capSvg = `
+            <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="${capGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="${c.hex}"/>
+                  <stop offset="100%" stop-color="${c.ribHex}"/>
+                </linearGradient>
+              </defs>
+              <path d="M56 136 C56 76, 204 76, 204 136 Z" fill="url(#${capGradId})" stroke="${c.strokeColor}" stroke-width="1.5"/>
+              <path d="M130 136 L130 76" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+              <path d="M85 136 L85 85" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+              <path d="M175 136 L175 85" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+              <rect x="100" y="130" width="60" height="15" rx="2" fill="${c.ribHex}" stroke="${c.strokeColor}"/>
+              <path d="M100 137 L80 145" stroke="${c.strokeColor}" stroke-width="2"/>
+              <path d="M160 137 L180 145" stroke="${c.strokeColor}" stroke-width="2"/>
+              <circle cx="130" cy="76" r="4" fill="${c.strokeColor}"/>
+            </svg>
+          `;
+        } else {
+          // Вид спереди
+          capSvg = `
+            <svg viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="${capGradId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="${c.hex}"/>
+                  <stop offset="100%" stop-color="${c.ribHex}"/>
+                </linearGradient>
+              </defs>
+              <path d="M56 136 C56 76, 204 76, 204 136 Z" fill="url(#${capGradId})" stroke="${c.strokeColor}" stroke-width="1.5"/>
+              <path d="M130 136 L130 76" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+              <path d="M85 136 L85 85" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+              <path d="M175 136 L175 85" stroke="${c.strokeColor}" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.5"/>
+              <path d="M52 136 Q130 156 218 142 Q188 168 118 164 Q64 160 52 136 Z" fill="${c.ribHex}" stroke="${c.strokeColor}" stroke-width="1.5"/>
+              <text x="130" y="152" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="10" letter-spacing="2" fill="${c.textColor}" transform="rotate(-3 130 152)">ФОТОГРАФ</text>
+              <circle cx="130" cy="76" r="4" fill="${c.strokeColor}"/>
+            </svg>
+          `;
+        }
+        return capSvg;
       }
       
       if (product.category === 'accessories' && product.id === 7) {
@@ -842,7 +899,8 @@
       category: 'all',
       catalogTshirtColorId: 'black',
       catalogSecColorId: 'graphite',
-      pdp: { productId: 1, colorId: 'black', size: 'L', view: 'front' },
+      catalogCapColorId: 'black',
+      pdp: { productId: 1, colorId: 'black', secColorId: 'graphite', capColorId: 'black', size: 'L', view: 'front' },
       cart: JSON.parse(localStorage.getItem('mitka_cart') || '[]'),
       orders: JSON.parse(localStorage.getItem('mitka_orders') || '[]')
     };
@@ -884,6 +942,12 @@
       renderCatalog();
     }
 
+    function selectCatalogCapColor(colorId, event) {
+      if (event) event.stopPropagation();
+      state.catalogCapColorId = colorId;
+      renderCatalog();
+    }
+
     function renderCatalog() {
       const grid = document.getElementById('productsGrid');
       const filtered = state.category === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === state.category);
@@ -891,11 +955,13 @@
       grid.innerHTML = filtered.map(product => {
         let colorSwatchesHtml = '';
         let activeColorHex = null;
+        let activeColorName = null;
 
         // Основная футболка
         if (product.hasColorPicker) {
           const activeColor = TSHIRT_COLORS.find(c => c.id === state.catalogTshirtColorId) || TSHIRT_COLORS[0];
           activeColorHex = activeColor.hex;
+          activeColorName = activeColor.shortName;
           colorSwatchesHtml = TSHIRT_COLORS.map(c => `
             <button type="button" class="swatch-dot ${c.id === activeColor.id ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" onclick="selectCatalogTshirtColor('${c.id}', event)"></button>
           `).join('');
@@ -904,8 +970,18 @@
         else if (product.hasSecondaryColorPicker) {
           const activeColor = SECONDARY_COLORS.find(c => c.id === state.catalogSecColorId) || SECONDARY_COLORS[0];
           activeColorHex = activeColor.hex;
+          activeColorName = activeColor.name;
           colorSwatchesHtml = SECONDARY_COLORS.map(c => `
             <button type="button" class="swatch-dot ${c.id === activeColor.id ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" onclick="selectCatalogSecColor('${c.id}', event)"></button>
+          `).join('');
+        }
+        // Кепка
+        else if (product.hasCapColorPicker) {
+          const activeColor = CAP_COLORS.find(c => c.id === state.catalogCapColorId) || CAP_COLORS[0];
+          activeColorHex = activeColor.hex;
+          activeColorName = activeColor.shortName;
+          colorSwatchesHtml = CAP_COLORS.map(c => `
+            <button type="button" class="swatch-dot ${c.id === activeColor.id ? 'active' : ''}" style="background-color: ${c.hex};" title="${c.name}" onclick="selectCatalogCapColor('${c.id}', event)"></button>
           `).join('');
         }
 
@@ -913,7 +989,7 @@
         const cardClass = isFeatured ? 'product-card featured-card' : 'product-card';
         const mockup = product.hasColorPicker 
           ? renderRealisticTshirtSVG(TSHIRT_COLORS.find(c => c.id === state.catalogTshirtColorId) || TSHIRT_COLORS[0], 'front', 'card_1') 
-          : renderSecondaryProductSVG(product, activeColorHex, null, 'card_' + product.id);
+          : renderSecondaryProductSVG(product, activeColorHex, activeColorName, 'card_' + product.id, 'front');
 
         return `
           <article class="${cardClass}">
@@ -951,6 +1027,7 @@
       state.pdp.size = product.sizes.includes('L') ? 'L' : product.sizes[0];
       state.pdp.view = 'front';
       if (product.hasColorPicker) state.pdp.colorId = state.catalogTshirtColorId;
+      if (product.hasCapColorPicker) state.pdp.capColorId = state.catalogCapColorId;
       renderPDPContent();
       document.getElementById('productModal').classList.add('open');
     }
@@ -958,28 +1035,55 @@
     function renderPDPContent() {
       const product = PRODUCTS.find(p => p.id === state.pdp.productId);
       const container = document.getElementById('productModalContent');
-      const activeColor = TSHIRT_COLORS.find(c => c.id === state.pdp.colorId) || TSHIRT_COLORS[0];
       
+      let activeColorHex = null;
+      let activeColorName = null;
+      let colorPickerBlock = '';
+      let activeColor = null;
+
+      if (product.hasColorPicker) {
+        activeColor = TSHIRT_COLORS.find(c => c.id === state.pdp.colorId) || TSHIRT_COLORS[0];
+        activeColorHex = activeColor.hex;
+        colorPickerBlock = `
+          <div>
+            <div class="pdp-label">
+              <span>Цвет ткани</span>
+              <span style="color: var(--text-primary);">${activeColor.name}</span>
+            </div>
+            <div class="color-options">
+              ${TSHIRT_COLORS.map(c => `
+                <button type="button" class="color-chip ${c.id === activeColor.id ? 'active' : ''}" onclick="changePDPColor('${c.id}')">
+                  <span class="color-chip-circle" style="background-color: ${c.hex};"></span>
+                  <span>${c.shortName}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (product.hasCapColorPicker) {
+        activeColor = CAP_COLORS.find(c => c.id === state.pdp.capColorId) || CAP_COLORS[0];
+        activeColorHex = activeColor.hex;
+        colorPickerBlock = `
+          <div>
+            <div class="pdp-label">
+              <span>Цвет кепки</span>
+              <span style="color: var(--text-primary);">${activeColor.name}</span>
+            </div>
+            <div class="color-options">
+              ${CAP_COLORS.map(c => `
+                <button type="button" class="color-chip ${c.id === activeColor.id ? 'active' : ''}" onclick="changePDPCapColor('${c.id}')">
+                  <span class="color-chip-circle" style="background-color: ${c.hex};"></span>
+                  <span>${c.shortName}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
       const mockupHtml = product.hasColorPicker 
         ? renderRealisticTshirtSVG(activeColor, state.pdp.view, 'pdp_stage') 
-        : renderSecondaryProductSVG(product, null, null, 'pdp_stage');
-
-      const colorPickerBlock = product.hasColorPicker ? `
-        <div>
-          <div class="pdp-label">
-            <span>Цвет ткани</span>
-            <span style="color: var(--text-primary);">${activeColor.name}</span>
-          </div>
-          <div class="color-options">
-            ${TSHIRT_COLORS.map(c => `
-              <button type="button" class="color-chip ${c.id === activeColor.id ? 'active' : ''}" onclick="changePDPColor('${c.id}')">
-                <span class="color-chip-circle" style="background-color: ${c.hex};"></span>
-                <span>${c.shortName}</span>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      ` : '';
+        : renderSecondaryProductSVG(product, activeColorHex, activeColorName, 'pdp_stage', state.pdp.view);
 
       const sizeHintMap = {
         'XS': 'На рост 158–166 см', 'S': 'На рост 166–174 см', 'M': 'На рост 174–180 см',
@@ -995,6 +1099,12 @@
                 <button type="button" class="view-tab ${state.pdp.view === 'front' ? 'active' : ''}" onclick="changePDPView('front')">Спереди</button>
                 <button type="button" class="view-tab ${state.pdp.view === 'back' ? 'active' : ''}" onclick="changePDPView('back')">Спинка</button>
               </div>
+            ` : product.hasCapColorPicker ? `
+              <div class="view-switcher">
+                <button type="button" class="view-tab ${state.pdp.view === 'front' ? 'active' : ''}" onclick="changePDPView('front')">Спереди</button>
+                <button type="button" class="view-tab ${state.pdp.view === 'top' ? 'active' : ''}" onclick="changePDPView('top')">Сверху</button>
+                <button type="button" class="view-tab ${state.pdp.view === 'back' ? 'active' : ''}" onclick="changePDPView('back')">Сзади</button>
+              </div>
             ` : '<div class="mono" style="font-size: 11px; color: var(--text-muted);">ПРЕВЬЮ ПОЗИЦИИ</div>'}
 
             <div class="pdp-mockup-holder">
@@ -1002,7 +1112,7 @@
             </div>
 
             <div class="pdp-stage-note">
-              ${product.hasColorPicker ? 'Текстура кулирной глади 240 г/м² • Надпись адаптируется под оттенок' : 'Реальный цвет может незначительно отличаться'}
+              ${product.hasColorPicker ? 'Текстура кулирной глади 240 г/м² • Надпись адаптируется под оттенок' : product.hasCapColorPicker ? 'Тулья 100% хлопок • Вышивка «ФОТОГРАФ» на козырьке' : 'Реальный цвет может незначительно отличаться'}
             </div>
           </div>
 
@@ -1038,21 +1148,6 @@
               <div class="tech-row"><span>Состав и плотность</span><span>${product.fabric}</span></div>
               <div class="tech-row"><span>Метод нанесения</span><span>${product.printMethod}</span></div>
               <div class="tech-row"><span>Посадка</span><span>${product.fit}</span></div>
-
-              ${product.category === 'tees' ? `
-                <table class="size-table mono">
-                  <thead>
-                    <tr><th>Размер</th><th>Ширина (см)</th><th>Длина (см)</th><th>Рукав (см)</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>XS</td><td>54</td><td>68</td><td>21</td></tr>
-                    <tr><td>S</td><td>57</td><td>71</td><td>22</td></tr>
-                    <tr><td>M</td><td>60</td><td>74</td><td>23</td></tr>
-                    <tr><td>L</td><td>63</td><td>76</td><td>24</td></tr>
-                    <tr><td>XL</td><td>66</td><td>78</td><td>25</td></tr>
-                  </tbody>
-                </table>
-              ` : ''}
             </div>
           </div>
         </div>
@@ -1064,6 +1159,13 @@
       state.catalogTshirtColorId = colorId;
       renderPDPContent();
       renderHeroPreview();
+      renderCatalog();
+    }
+
+    function changePDPCapColor(colorId) {
+      state.pdp.capColorId = colorId;
+      state.catalogCapColorId = colorId;
+      renderPDPContent();
       renderCatalog();
     }
 
@@ -1128,7 +1230,7 @@
       container.innerHTML = state.cart.map((item, idx) => {
         const product = PRODUCTS.find(p => p.id === item.productId);
         const colorObj = item.colorId ? TSHIRT_COLORS.find(c => c.id === item.colorId) : null;
-        const thumbSvg = colorObj ? renderRealisticTshirtSVG(colorObj, 'front', `cart_thumb_${idx}`) : renderSecondaryProductSVG(product, null, null, `cart_thumb_${idx}`);
+        const thumbSvg = colorObj ? renderRealisticTshirtSVG(colorObj, 'front', `cart_thumb_${idx}`) : renderSecondaryProductSVG(product, null, null, `cart_thumb_${idx}`, 'front');
         return `
           <div class="cart-item">
             <div class="cart-item-thumb">${thumbSvg}</div>
