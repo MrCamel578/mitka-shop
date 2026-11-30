@@ -371,7 +371,7 @@
           </div>
           <h1 class="hero-title">Вещи, которые не вытянутся после второй стирки.</h1>
           <p class="hero-desc">
-            Небольшой локальный тираж повседневного трикотажа и аксессуаров. Главный айтем дропа — оверсайз-футболка «Митька Face» с растровым портретным принтом и подписью «ЁЖИК» в пяти вываренных оттенках.
+            Небольшой локальный тираж повседневного трикотажа и аксессуаров. Главный айтем дропа — оверсайз-футболка «Митька Face» с растровым портретным принтом и подписью «ФУТ ФЕТИШИСТ» в пяти вываренных оттенках.
           </p>
           <div class="hero-cta-row">
             <button class="btn-primary" onclick="openProductDetail(1)">
@@ -410,7 +410,7 @@
         <div class="lookbook-footer">
           <div>
             <div class="lookbook-footer-title">Футболка «Митька Face»</div>
-            <div class="lookbook-footer-sub">Принт на груди + подпись «ЁЖИК»</div>
+            <div class="lookbook-footer-sub">Принт на груди + подпись «ФУТ ФЕТИШИСТ»</div>
           </div>
           <div class="mono" style="font-weight: 800; font-size: 16px;">3 490 ₽</div>
         </div>
@@ -453,7 +453,7 @@
         <div class="mono" style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">02 / ПЕЧАТЬ ШЕЛКОГРАФИЕЙ</div>
         <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 8px;">Краска впитывается в волокно</h3>
         <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.55;">
-          Мы не используем дешёвые термонаклейки, которые трескаются и не дышат. Портрет и надпись «ЁЖИК» печатаются вытравными и водными красками прямо по хлопку.
+          Мы не используем дешёвые термонаклейки, которые трескаются и не дышат. Портрет и надпись «ФУТ ФЕТИШИСТ» печатаются вытравными и водными красками прямо по хлопку.
         </p>
       </div>
       <div id="delivery" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; padding: 24px;">
@@ -556,7 +556,7 @@
 
   <script>
     /* ==========================================================================
-       УМНАЯ ЗАГРУЗКА И ВЫРЕЗАНИЕ ЛИЦА (РЕШАЕТ ПРОБЛЕМУ CORS)
+       УМНАЯ ЗАГРУЗКА И ВЫРЕЗАНИЕ ЛИЦА
        ========================================================================== */
     const RAW_MITKA_PORTRAIT_SRC = "image_625adf.png";
     let processedFaceDataUri = "";
@@ -564,8 +564,6 @@
     function prepareCutoutFaceAsset(onReady) {
       const img = new Image();
       
-      // Если сайт открыт локально (file://), браузер не даст прочитать пиксели.
-      // Мы принудительно ставим crossOrigin только если сайт открыт по HTTP/HTTPS.
       if (window.location.protocol !== 'file:') {
         img.crossOrigin = "anonymous";
       }
@@ -584,20 +582,17 @@
           const imgData = ctx.getImageData(0, 0, w, h);
           const data = imgData.data;
 
-          // Удаляем черный фон по всему изображению (порог 40)
           for (let i = 0; i < data.length; i += 4) {
             const r = data[i];
             const g = data[i + 1];
             const b = data[i + 2];
             
-            // Если пиксель темный (близок к черному), делаем его прозрачным
             if (r < 40 && g < 40 && b < 40) {
               data[i + 3] = 0; 
             }
           }
           ctx.putImageData(imgData, 0, 0);
 
-          // Накладываем овальную маску, чтобы отрезать кофту
           const finalCanvas = document.createElement("canvas");
           finalCanvas.width = w;
           finalCanvas.height = h;
@@ -644,7 +639,7 @@
     const PRODUCTS = [
       {
         id: 1, featured: true, category: 'tees', categoryLabel: 'Футболки • Главный айтем', tag: 'Тираж 150 шт.', name: 'Футболка «Митька Face»', price: 3490,
-        description: 'Оверсайз-футболка из плотной кулирной глади (240 г/м²). На груди — портретный принт с контрастной подписью «ЁЖИК», на спине у ворота — фирменный штамп партии.',
+        description: 'Оверсайз-футболка из плотной кулирной глади (240 г/м²). На груди — портретный принт с контрастной подписью «ФУТ ФЕТИШИСТ», на спине у ворота — фирменный штамп партии.',
         fabric: '100% хлопок пенье, 240 г/м²', printMethod: 'Водная шелкография (не ощущается на ощупь)', fit: 'Свободный оверсайз, спущенное плечо',
         sizes: ['XS', 'S', 'M', 'L', 'XL'], hasColorPicker: true
       },
@@ -655,7 +650,7 @@
       },
       {
         id: 3, featured: false, category: 'hoodies', categoryLabel: 'Худи и свитшоты', tag: 'Футер 460 г/м²', name: 'Худи «Митька Heavyweight»', price: 6490,
-        description: 'Объёмное худи без шнурков с глубоким двойным капюшоном и карманом-кенгуру. Вышивка «ЁЖИК» на манжете и плотный петлевой футер без начёса.',
+        description: 'Объёмное худи без шнурков с глубоким двойным капюшоном и карманом-кенгуру. Вышивка «ФУТ ФЕТИШИСТ» на манжете и плотный петлевой футер без начёса.',
         fabric: '100% хлопок, футер 3-нитка петля 460 г/м²', printMethod: 'Вышивка + шелкография', fit: 'Оверсайз, широкий манжет по низу', sizes: ['S', 'M', 'L', 'XL'], colorHex: '#1f1f23', printTitle: 'МИТЬКА'
       },
       {
@@ -666,7 +661,7 @@
       {
         id: 5, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: 'Саржа 320 г/м²', name: 'Шопер «Дроп 04» с внутренним карманом', price: 1490,
         description: 'Плотный хозяйственный тоут из суровой хлопковой саржи. Вмещает ноутбук 16 дюймов, внутри есть карман на молнии для ключей и карт.',
-        fabric: '100% хлопковая саржа, 320 г/м²', printMethod: 'Шелкография в 2 цвета', fit: '40 × 44 см, ручки 65 см', sizes: ['ONE SIZE'], colorHex: '#e6e1d5', printTitle: 'ЁЖИК'
+        fabric: '100% хлопковая саржа, 320 г/м²', printMethod: 'Шелкография в 2 цвета', fit: '40 × 44 см, ручки 65 см', sizes: ['ONE SIZE'], colorHex: '#e6e1d5', printTitle: 'ФУТ ФЕТИШИСТ'
       },
       {
         id: 6, featured: false, category: 'accessories', categoryLabel: 'Аксессуары', tag: '6-клинка', name: 'Кепка «Митька Dad Cap»', price: 1890,
@@ -744,7 +739,7 @@
               <path d="M158 43 Q210 60 262 43 L257 39 Q210 53 163 39 Z" fill="${c.ribHex}" stroke="${c.strokeColor}" stroke-width="0.9"/>
             `}
           
-          <!-- ПРИНТ: ЛИЦО И ТЕКСТ -->
+          <!-- ПРИНТ: ЛИЦО И НОВЫЙ ТЕКСТ -->
           ${view === 'front' ? `
             <g transform="translate(148, 120)">
               <image
@@ -755,6 +750,7 @@
                 height="124"
                 preserveAspectRatio="xMidYMid meet"
               />
+              <!-- Измененная надпись под лицом. Уменьшен размер шрифта и межбуквенное расстояние -->
               <text
                 x="62"
                 y="142"
@@ -762,9 +758,9 @@
                 fill="${c.printTextColor}"
                 font-family="Inter, Arial, sans-serif"
                 font-weight="900"
-                font-size="25"
-                letter-spacing="4.5"
-              >ЁЖИК</text>
+                font-size="16"
+                letter-spacing="1"
+              >ФУТ ФЕТИШИСТ</text>
               <text
                 x="62"
                 y="156"
@@ -779,8 +775,9 @@
             </g>
           ` : `
             <g transform="translate(210, 92)">
-              <rect x="-34" y="-12" width="68" height="24" rx="3" fill="none" stroke="${c.printTextColor}" stroke-width="1.4" opacity="0.82"/>
-              <text x="0" y="4" text-anchor="middle" fill="${c.printTextColor}" font-family="Inter, sans-serif" font-weight="900" font-size="11" letter-spacing="2.2" opacity="0.88">ЁЖИК // 04</text>
+              <!-- Измененная надпись на спине -->
+              <rect x="-50" y="-12" width="100" height="24" rx="3" fill="none" stroke="${c.printTextColor}" stroke-width="1.4" opacity="0.82"/>
+              <text x="0" y="4" text-anchor="middle" fill="${c.printTextColor}" font-family="Inter, sans-serif" font-weight="900" font-size="9" letter-spacing="1.5" opacity="0.88">ФУТ ФЕТИШИСТ</text>
             </g>
           `}
         </svg>
@@ -794,7 +791,8 @@
             <path d="M88 86 C88 26, 172 26, 172 86" fill="none" stroke="#c7c0b2" stroke-width="12" stroke-linecap="round"/>
             <rect x="48" y="84" width="164" height="176" rx="6" fill="${product.colorHex}" stroke="#c2bbb0" stroke-width="1.5"/>
             <line x1="48" y1="102" x2="212" y2="102" stroke="#c2bbb0" stroke-dasharray="3 2"/>
-            <text x="130" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="24" letter-spacing="3" fill="#18181b">${product.printTitle}</text>
+            <!-- Измененный текст на шопере -->
+            <text x="130" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="18" letter-spacing="2" fill="#18181b">${product.printTitle}</text>
             <text x="130" y="186" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#52525b">МИТЬКА-SHOP / СПБ</text>
           </svg>
         `;
